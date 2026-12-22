@@ -113,23 +113,20 @@ export function createHelpers<TSchema>(
 			type: 'view',
 		}) satisfies ViewReference;
 
-	const knownViews = views.reduce(
-		(acc, viewDefinition) => {
-			const { space, externalId, version } = viewDefinition;
-			return {
-				...acc,
-				[externalId]: viewDefinition,
-				[`${space}__${externalId}`]: viewDefinition,
-				[getViewId({ space, externalId, version })]: viewDefinition,
-			};
-		},
-		{} as Record<keyof TSchema, ViewDefinition>
-	);
+	const knownViews = {} as Record<keyof TSchema, ViewDefinition>;
 
 	const registerView = (...viewDefinitions: ViewDefinition[]) =>
 		viewDefinitions.forEach((view) => {
-			knownViews[getViewId(view) as keyof TSchema] = view;
+			const { space, externalId } = view;
+			for (const name of [
+				externalId,
+				`${space}__${externalId}`,
+				getViewId(view),
+			]) {
+				knownViews[name as keyof TSchema] = view;
+			}
 		});
+	registerView(...views);
 
 	const getView = <TRef extends UnambiguousViewReference<TSchema>>(
 		viewRef: TRef

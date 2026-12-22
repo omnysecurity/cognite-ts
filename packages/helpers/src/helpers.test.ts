@@ -252,8 +252,15 @@ it('supports dynamically registering views', () => {
 	if (!helpers.isKnownView(FOUX_ID)) {
 		expect.fail('Expected view to be known');
 	}
-	expect(helpers.isKnownView(FOUX.externalId)).toBe(false);
 	expect(helpers.getView(FOUX_ID).asDefinition()).toStrictEqual(FOUX);
+
+	// A registered view is known by the same names as one passed at creation.
+	for (const name of ['foux', 'foux__foux']) {
+		if (!helpers.isKnownView(name)) {
+			expect.fail(`Expected view to be known as ${name}`);
+		}
+		expect(helpers.getView(name).asDefinition()).toStrictEqual(FOUX);
+	}
 
 	if (!helpers.isKnownView(FAFA_ID)) {
 		expect.fail('Expected view to be known');
